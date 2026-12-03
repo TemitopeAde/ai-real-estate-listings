@@ -2,7 +2,7 @@ import { withSubscription } from "@/lib/server/subscription-route";
 import type { APIRoute } from 'astro';
 
 import { requireDashboardAccess } from '@/lib/server/access';
-import { ListingLimitError } from '@/lib/server/entitlement';
+import { EntitlementUnavailableError, ListingLimitError } from '@/lib/server/entitlement';
 import { parseListingInput } from '@/lib/server/listing-validation';
 import { queryListings, saveListing } from '@/lib/server/listings';
 import {
@@ -71,6 +71,9 @@ const handlePOST: APIRoute = async ({ request }) => {
   try {
     return json(await saveListing(parsed.value), 201);
   } catch (error) {
+    if (error instanceof EntitlementUnavailableError) {
+      return json({ message: error.message, code: error.code }, error.status);
+    }
     if (error instanceof ListingLimitError) {
       return json(
         {

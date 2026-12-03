@@ -75,7 +75,19 @@ export class ListingLimitError extends Error {
   }
 }
 
+/** Billing could not be verified, so no plan limit is known. Not a cap. */
+export class EntitlementUnavailableError extends Error {
+  readonly code = "entitlement_unavailable";
+  readonly status = 503;
+
+  constructor() {
+    super("We couldn't verify your plan right now. Please try again in a moment.");
+    this.name = "EntitlementUnavailableError";
+  }
+}
+
 export function assertCanCreateListing(entitlement: AppEntitlement): void {
+  if (!entitlement.hasAccess) throw new EntitlementUnavailableError();
   if (entitlement.listingCap === null) return;
   if (entitlement.listingCount < entitlement.listingCap) return;
   throw new ListingLimitError(

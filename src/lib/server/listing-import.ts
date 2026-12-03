@@ -13,7 +13,7 @@ import {
   type ListingCsvRow,
 } from "../listing-csv";
 import type { ListingInput } from "../listing-types";
-import { ListingEditError, ListingLimitError, getAppEntitlement } from "./entitlement";
+import { EntitlementUnavailableError, ListingEditError, ListingLimitError, getAppEntitlement } from "./entitlement";
 import { parseListingInput, parseListingPatch } from "./listing-validation";
 import { getListing, listingToInput, saveListing } from "./listings";
 
@@ -120,6 +120,8 @@ export async function importListingRows(
   );
   const { errors: fieldErrors } = validateCsvRows(rows);
   const entitlement = await getAppEntitlement();
+  // Unverified billing is not a plan limit: fail the whole batch so the UI can retry.
+  if (!entitlement.hasAccess) throw new EntitlementUnavailableError();
   let remainingCreates =
     entitlement.listingCap === null
       ? Number.POSITIVE_INFINITY

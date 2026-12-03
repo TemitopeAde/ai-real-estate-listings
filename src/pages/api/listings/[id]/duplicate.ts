@@ -2,7 +2,7 @@ import { withSubscription } from '@/lib/server/subscription-route';
 import type { APIRoute } from 'astro';
 
 import { requireDashboardAccess } from '@/lib/server/access';
-import { ListingLimitError } from '@/lib/server/entitlement';
+import { EntitlementUnavailableError, ListingLimitError } from '@/lib/server/entitlement';
 import { duplicateListing } from '@/lib/server/listings';
 
 function json(data: unknown, status = 200): Response {
@@ -23,6 +23,9 @@ const handlePOST: APIRoute = async ({ params }) => {
     const listing = await duplicateListing(id);
     return listing ? json(listing, 201) : json({ message: 'Listing not found.' }, 404);
   } catch (error) {
+    if (error instanceof EntitlementUnavailableError) {
+      return json({ message: error.message, code: error.code }, error.status);
+    }
     if (error instanceof ListingLimitError) {
       return json({
         message: error.message,

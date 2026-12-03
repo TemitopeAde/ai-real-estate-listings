@@ -4,7 +4,7 @@ export default extensions.customElement({
   id: '05218155-4c5a-4549-b29d-92751f298cba',
   name: 'Property Listings Widget',
   width: {
-    defaultWidth: 450,
+    defaultWidth: 1200,
     allowStretch: true
   },
   height: {

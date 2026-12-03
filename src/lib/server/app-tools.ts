@@ -11,7 +11,7 @@ import {
 } from "../listing-types";
 import type { PlanFeatureFlag } from "../pricing-plans";
 import { generateListingDescription, isListingWriterStyle, ListingWriterError } from "./ai-writer";
-import { getAppEntitlement, ListingEditError, ListingLimitError } from "./entitlement";
+import { EntitlementUnavailableError, getAppEntitlement, ListingEditError, ListingLimitError } from "./entitlement";
 import { parseListingInput, parseListingPatch } from "./listing-validation";
 import { getAnalyticsSnapshot, getDashboardSnapshot, getListing, queryListings, saveListing, updateListing } from "./listings";
 import { queryQuoteRequests, updateQuoteRequest } from "./quote-requests";
@@ -284,7 +284,7 @@ export async function runAppTool(methodName: string, payload: Payload): Promise<
   try {
     return await handler(payload, entitlement);
   } catch (error) {
-    if (error instanceof ListingLimitError || error instanceof ListingEditError) return fail(error.message);
+    if (error instanceof ListingLimitError || error instanceof ListingEditError || error instanceof EntitlementUnavailableError) return fail(error.message);
     console.error(`App tool ${methodName} failed.`, error);
     return fail("The listings service is unavailable right now. Please try again.");
   }

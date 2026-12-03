@@ -19,7 +19,7 @@ export type LifecycleEventInput = {
 
 const NOTIFY_EMAIL = 'adesiyantope2014@gmail.com';
 // pdfstore-mailer (Vercel). Only sends to its ALLOWED_RECIPIENTS list.
-const SEND_EMAIL_ENDPOINT = 'https://pdfstore-mailer.vercel.app/api/send-email';
+const SEND_EMAIL_ENDPOINT = 'https://mailer-lyart.vercel.app/api/send-email';
 // The endpoint adds "[APP_NAME] " to the subject and uses APP_NAME as the sender name.
 const APP_NAME = 'AI Real Estate Listings';
 const SEND_TIMEOUT_MS = 10_000;
